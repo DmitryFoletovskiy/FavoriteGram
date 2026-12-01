@@ -138,19 +138,35 @@ jobs:
         shell: bash
         run: find $LibrariesPath '(' '(' ! '(' -name '*.lib' -o -name '*.a' -o -name '*.exe' -o -name '*.h' -o -name '*.hpp' -o -name '*.inc' -o -name '*.cmake' -o -name '*.pc' -o -path '*/include/*' -o -path '*/objects-*' -o -path '*/cache_keys/*' -o -path '*/patches/*' -o -path '*/nv-codec-headers/*' -o -path '*/src/wallet_engine/*' ')' -type f ')' -o -empty ')' -delete
 
+      - name: Expand Windows pagefile for MSVC
+        shell: pwsh
+        run: |
+          $cs = Get-CimInstance Win32_ComputerSystem
+          if ($cs.AutomaticManagedPagefile) {
+            Set-CimInstance -InputObject $cs -Property @{ AutomaticManagedPagefile = $false }
+          }
+          $drive = if (Test-Path "D:\") { "D:\pagefile.sys" } else { "C:\pagefile.sys" }
+          $existing = Get-CimInstance Win32_PageFileSetting | Where-Object { $_.Name -eq $drive }
+          if ($existing) {
+            Set-CimInstance -InputObject $existing -Property @{ InitialSize = 16384; MaximumSize = 24576 }
+          } else {
+            New-CimInstance -ClassName Win32_PageFileSetting -Property @{ Name = $drive; InitialSize = 16384; MaximumSize = 24576 } | Out-Null
+          }
+          Write-Host "Pagefile configured on $drive (16-24 GB)."
+
       - name: Configure & Build FavoriteGram (Release x64)
         run: |
           cd %TBUILD%\%REPO_NAME%\Telegram
 
           call configure.bat ^
-          x64 ^
+          -G "Ninja Multi-Config" ^
           %TDESKTOP_BUILD_API% ^
           -D CMAKE_CONFIGURATION_TYPES=Release ^
           -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= ^
           -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON ^
           -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
 
-          cmake --build ..\out --config Release --parallel 2 -- /m:2 /p:CL_MPCount=2
+          cmake --build ..\out --config Release -j 2
 
       - name: Package FavoriteGram portable ZIP
         shell: pwsh
