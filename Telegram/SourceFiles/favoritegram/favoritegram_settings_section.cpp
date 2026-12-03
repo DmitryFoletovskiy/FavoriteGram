@@ -5,6 +5,7 @@ This file is part of FavoriteGram, a custom fork of Telegram Desktop.
 
 #include "favoritegram/favoritegram_settings.h"
 #include "favoritegram/favoritegram_store.h"
+#include "favoritegram/favoritegram_theme.h"
 #include "settings/settings_common.h"
 #include "settings/settings_common_session.h"
 #include "ui/toast/toast.h"
@@ -113,6 +114,25 @@ void FavoriteGramSection::setupContent() {
 		fg.saveEditedHistory(),
 		[](bool v) { FavoriteGram::Settings::Instance().setSaveEditedHistory(v); });
 
+	const auto deletedOpacityBtn = AddButtonWithIcon(
+		content,
+		rpl::single(u"Прозрачность удалённых сообщений: %1%"_q.arg(fg.deletedMessageOpacityPercent())),
+		st::settingsButtonNoIcon);
+	deletedOpacityBtn->setClickedCallback([=] {
+		auto &s = FavoriteGram::Settings::Instance();
+		static constexpr int kOpacitySteps[] = { 55, 40, 70, 85, 100 };
+		auto next = 55;
+		for (auto i = 0; i < 5; ++i) {
+			if (kOpacitySteps[i] == s.deletedMessageOpacityPercent()) {
+				next = kOpacitySteps[(i + 1) % 5];
+				break;
+			}
+		}
+		s.setDeletedMessageOpacityPercent(next);
+		controller()->window().showToast(
+			u"Прозрачность удалённых сообщений: %1%"_q.arg(next));
+	});
+
 	const auto openLogsBtn = AddButtonWithIcon(
 		content,
 		rpl::single(u"Открыть папку с логами истории"_q),
@@ -153,6 +173,43 @@ void FavoriteGramSection::setupContent() {
 		u"Отключить рекламные сообщения (Sponsored)"_q,
 		fg.disableAds(),
 		[](bool v) { FavoriteGram::Settings::Instance().setDisableAds(v); });
+
+	// --- Material You 3 (m3.material.io) ---
+	Ui::AddSkip(content);
+	Ui::AddSubsectionTitle(content, rpl::single(u"Дизайн Material You 3 (M3)"_q));
+
+	addToggle(
+		u"Включить Material You 3 (скругления и тональные цвета)"_q,
+		fg.materialYou3Enabled(),
+		[=](bool v) {
+			auto &s = FavoriteGram::Settings::Instance();
+			s.setMaterialYou3Enabled(v);
+			if (v) {
+				FavoriteGram::ApplyMaterialYou3Theme(s.materialYou3Preset());
+				controller()->window().showToast(
+					u"Material You 3 включён (%1)"_q.arg(
+						FavoriteGram::MaterialYou3PresetName(s.materialYou3Preset())));
+			} else {
+				controller()->window().showToast(
+					u"Material You 3 выключен — выберите стандартную тему в Chat Settings."_q);
+			}
+		});
+
+	const auto m3PresetBtn = AddButtonWithIcon(
+		content,
+		rpl::single(u"Палитра Material You 3: "_q
+			+ FavoriteGram::MaterialYou3PresetName(fg.materialYou3Preset())),
+		st::settingsButtonNoIcon);
+	m3PresetBtn->setClickedCallback([=] {
+		auto &s = FavoriteGram::Settings::Instance();
+		const auto next = (s.materialYou3Preset() + 1) % 4;
+		s.setMaterialYou3Preset(next);
+		s.setMaterialYou3Enabled(true);
+		FavoriteGram::ApplyMaterialYou3Theme(next);
+		controller()->window().showToast(
+			u"Палитра Material You 3: %1"_q.arg(
+				FavoriteGram::MaterialYou3PresetName(next)));
+	});
 
 	// --- Liquid Glass (Windows 11 DWM) ---
 	Ui::AddSkip(content);

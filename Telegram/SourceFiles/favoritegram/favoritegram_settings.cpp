@@ -73,6 +73,10 @@ void Settings::load() {
 	_glassBackdropMode = obj.value(u"glassBackdropMode"_q).toInt(_glassBackdropMode);
 	_windowOpacityPercent = obj.value(u"windowOpacityPercent"_q).toInt(_windowOpacityPercent);
 	_roundedWindowCorners = obj.value(u"roundedWindowCorners"_q).toBool(_roundedWindowCorners);
+
+	_materialYou3Enabled = obj.value(u"materialYou3Enabled"_q).toBool(_materialYou3Enabled);
+	_materialYou3Preset = obj.value(u"materialYou3Preset"_q).toInt(_materialYou3Preset);
+	_deletedMessageOpacityPercent = obj.value(u"deletedMessageOpacityPercent"_q).toInt(_deletedMessageOpacityPercent);
 }
 
 void Settings::save() const {
@@ -96,6 +100,10 @@ void Settings::save() const {
 	obj.insert(u"glassBackdropMode"_q, _glassBackdropMode);
 	obj.insert(u"windowOpacityPercent"_q, _windowOpacityPercent);
 	obj.insert(u"roundedWindowCorners"_q, _roundedWindowCorners);
+
+	obj.insert(u"materialYou3Enabled"_q, _materialYou3Enabled);
+	obj.insert(u"materialYou3Preset"_q, _materialYou3Preset);
+	obj.insert(u"deletedMessageOpacityPercent"_q, _deletedMessageOpacityPercent);
 
 	QFile file(settingsFilePath());
 	if (file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
@@ -204,6 +212,32 @@ void Settings::setWindowOpacityPercent(int value) {
 void Settings::setRoundedWindowCorners(bool value) {
 	if (_roundedWindowCorners != value) {
 		_roundedWindowCorners = value;
+		save();
+		_changes.fire({});
+	}
+}
+
+void Settings::setMaterialYou3Enabled(bool value) {
+	if (_materialYou3Enabled != value) {
+		_materialYou3Enabled = value;
+		save();
+		_changes.fire({});
+	}
+}
+
+void Settings::setMaterialYou3Preset(int value) {
+	const auto clamped = std::clamp(value, 0, 3);
+	if (_materialYou3Preset != clamped) {
+		_materialYou3Preset = clamped;
+		save();
+		_changes.fire({});
+	}
+}
+
+void Settings::setDeletedMessageOpacityPercent(int value) {
+	const auto clamped = std::clamp(value, 25, 100);
+	if (_deletedMessageOpacityPercent != clamped) {
+		_deletedMessageOpacityPercent = clamped;
 		save();
 		_changes.fire({});
 	}

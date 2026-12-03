@@ -19,6 +19,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/click_handler_types.h" // ClickHandlerContext
 #include "core/ui_integration.h"
 #include "core/update_checker.h"
+#include "favoritegram/favoritegram_settings.h"
+#include "favoritegram/favoritegram_store.h"
 #include "history/view/media/history_view_media_generic.h"
 #include "history/view/media/history_view_suggest_decision.h"
 #include "history/view/media/history_view_web_page.h"
@@ -1816,6 +1818,28 @@ void Message::draw(Painter &p, const PaintContext &context) const {
 
 	const auto item = data();
 	const auto media = this->media();
+
+	const auto isFgDeleted = FavoriteGram::MessageStore::Instance().isDeleted(
+		item->fullId());
+	struct OpacityGuard {
+		Painter &p;
+		qreal saved;
+		bool active;
+		~OpacityGuard() {
+			if (active) {
+				p.setOpacity(saved);
+			}
+		}
+	};
+	const auto savedOpacity = p.opacity();
+	if (isFgDeleted) {
+		const auto pct = std::clamp(
+			FavoriteGram::Settings::Instance().deletedMessageOpacityPercent(),
+			25,
+			100);
+		p.setOpacity(savedOpacity * (pct / 100.0));
+	}
+	const OpacityGuard opacityGuard{ p, savedOpacity, isFgDeleted };
 
 	const auto gestureShift = context.gestureHorizontal.visualTranslationFor(
 		item->id.bare);

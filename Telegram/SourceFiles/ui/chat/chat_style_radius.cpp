@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/chat/chat_style_radius.h"
 
 #include "base/options.h"
+#include "favoritegram/favoritegram_settings.h"
 #include "ui/chat/message_bubble.h"
 
 #include "styles/style_chat.h"
@@ -27,10 +28,16 @@ base::options::toggle UseSmallMsgBubbleRadius({
 const char kOptionUseSmallMsgBubbleRadius[] = "use-small-msg-bubble-radius";
 
 int BubbleRadiusSmall() {
+	if (FavoriteGram::Settings::Instance().materialYou3Enabled()) {
+		return std::max(int(st::bubbleRadiusSmall), 8);
+	}
 	return st::bubbleRadiusSmall;
 }
 
 int BubbleRadiusLarge() {
+	if (FavoriteGram::Settings::Instance().materialYou3Enabled()) {
+		return 22;
+	}
 	static const auto result = [] {
 		if (UseSmallMsgBubbleRadius.value()) {
 			return st::bubbleRadiusSmall;

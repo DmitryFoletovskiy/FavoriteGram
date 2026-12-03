@@ -69,6 +69,16 @@ public:
 	[[nodiscard]] bool roundedWindowCorners() const { return _roundedWindowCorners; }
 	void setRoundedWindowCorners(bool value);
 
+	// Material You 3 & Deleted Message Opacity
+	[[nodiscard]] bool materialYou3Enabled() const { return _materialYou3Enabled; }
+	void setMaterialYou3Enabled(bool value);
+
+	[[nodiscard]] int materialYou3Preset() const { return _materialYou3Preset; }
+	void setMaterialYou3Preset(int value);
+
+	[[nodiscard]] int deletedMessageOpacityPercent() const { return _deletedMessageOpacityPercent; }
+	void setDeletedMessageOpacityPercent(int value);
+
 	[[nodiscard]] QString settingsFilePath() const;
 	[[nodiscard]] QString historyLogPath() const;
 
@@ -99,6 +109,10 @@ private:
 	int _glassBackdropMode = 1;
 	int _windowOpacityPercent = 94;
 	bool _roundedWindowCorners = true;
+
+	bool _materialYou3Enabled = false;
+	int _materialYou3Preset = 0;
+	int _deletedMessageOpacityPercent = 55;
 
 	rpl::event_stream<> _changes;
 };

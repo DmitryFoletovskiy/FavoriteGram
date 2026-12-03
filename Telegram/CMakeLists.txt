@@ -138,6 +138,8 @@ PRIVATE
     favoritegram/favoritegram_settings_section.h
     favoritegram/favoritegram_store.cpp
     favoritegram/favoritegram_store.h
+    favoritegram/favoritegram_theme.cpp
+    favoritegram/favoritegram_theme.h
 
     api/api_attached_stickers.cpp
     api/api_attached_stickers.h
